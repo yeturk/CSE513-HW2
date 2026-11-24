@@ -1,0 +1,10 @@
+# Course material stays local
+CSE513-Assignment-2.pdf
+
+# Private report metadata (name, student number)
+.submission/
+
+# Build and generated output
+bin/
+output/
+__pycache__/

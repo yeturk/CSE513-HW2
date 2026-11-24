@@ -1,0 +1,9 @@
+step,page,op,result,victim,dirty_writeback,frames,dirty_bits,reference_bits,next_hand
+1,7,R,FAULT,-,no,"7 - -","0 - -",-,-
+2,0,W,FAULT,-,no,"7 0 -","0 1 -",-,-
+3,1,R,FAULT,-,no,"7 0 1","0 1 0",-,-
+4,2,W,FAULT,7,no,"2 0 1","1 1 0",-,-
+5,0,R,HIT,-,no,"2 0 1","1 1 0",-,-
+6,3,R,FAULT,1,no,"2 0 3","1 1 0",-,-
+7,0,W,HIT,-,no,"2 0 3","1 1 0",-,-
+8,4,R,FAULT,2,yes,"4 0 3","0 1 0",-,-
