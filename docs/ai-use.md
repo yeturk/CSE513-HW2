@@ -14,6 +14,9 @@ that it describes the work and their own understanding accurately before submiss
   the Ubuntu observations, the README and the text of the report before submission. It could
   not execute the C programs and changed no files.
 
+The student also worked the hand traces through on paper. Those sheets are not part of the
+submission; the typeset traces in the report and in `docs/` are the ones produced with Claude.
+
 ## How the output was verified
 
 - The hand traces were written and committed before the simulator existed; the own-test

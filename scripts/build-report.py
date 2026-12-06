@@ -598,7 +598,9 @@ def build(meta):
         "extension, the test scripts, the documents and this report's generator, and running "
         "the Ubuntu experiments. Codex: reviewing the simulator, the hand traces and the tests "
         "after Section 4, and the observations, the README and the text of this report before "
-        "submission; it could not run the C programs and changed no files.</p>")
+        "submission; it could not run the C programs and changed no files. The student also "
+        "worked the hand traces through on paper; those sheets are not part of the "
+        "submission.</p>")
     add("<p><b>Verification.</b> Hand traces were committed before the simulator, own-test "
         "expectations before the simulator was run on them, and Section 5 predictions before "
         "the programs were executed. Machine traces equal the hand traces at every compared "
