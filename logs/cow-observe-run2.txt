@@ -1,0 +1,3 @@
+# 2026-12-06 15:20:13 UTC  $ ./bin/cow-observe
+child_private_value=9 parent_private_value=7
+# exit status: 0

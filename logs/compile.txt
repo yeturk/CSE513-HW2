@@ -1,0 +1,26 @@
+# Compiled 2026-12-06 15:20:12 UTC
+$ cc -std=c11 -O2 -Wall -Wextra supplied/first-touch.c -o bin/first-touch
+supplied/first-touch.c: In function ‘main’:
+supplied/first-touch.c:19:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   19 |     for(size_t i=0;i<bytes;i+=(size_t)page)checksum+=p[i];struct rusage c=snapshot();
+      |     ^~~
+supplied/first-touch.c:19:59: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   19 |     for(size_t i=0;i<bytes;i+=(size_t)page)checksum+=p[i];struct rusage c=snapshot();
+      |                                                           ^~~~~~
+supplied/first-touch.c:20:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   20 |     for(size_t i=0;i<bytes;i+=(size_t)page)p[i]=1;struct rusage d=snapshot();
+      |     ^~~
+supplied/first-touch.c:20:51: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   20 |     for(size_t i=0;i<bytes;i+=(size_t)page)p[i]=1;struct rusage d=snapshot();
+      |                                                   ^~~~~~
+supplied/first-touch.c:21:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   21 |     for(size_t i=0;i<bytes;i+=(size_t)page)p[i]+=1;struct rusage e=snapshot();
+      |     ^~~
+supplied/first-touch.c:21:52: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   21 |     for(size_t i=0;i<bytes;i+=(size_t)page)p[i]+=1;struct rusage e=snapshot();
+      |                                                    ^~~~~~
+exit status: 0
+
+$ cc -std=c11 -O2 -Wall -Wextra supplied/cow-observe.c -o bin/cow-observe
+exit status: 0
+
