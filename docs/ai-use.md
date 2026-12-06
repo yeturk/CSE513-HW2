@@ -9,9 +9,10 @@ that it describes the work and their own understanding accurately before submiss
   explaining the address-translation cases, working out the hand traces step by step, writing
   the C extension, the test scripts, the documents and the report generator, and running the
   Ubuntu experiments.
-- **OpenAI Codex (gpt-6.1-sol, read-only):** one independent review of the simulator, the hand
-  traces and the tests after Section 4 was finished. It could not execute the programs and
-  changed no files.
+- **OpenAI Codex (gpt-6.1-sol, read-only):** two independent reviews. The first covered the
+  simulator, the hand traces and the tests after Section 4 was finished; the second covered
+  the Ubuntu observations, the README and the text of the report before submission. It could
+  not execute the C programs and changed no files.
 
 ## How the output was verified
 
@@ -25,7 +26,8 @@ that it describes the work and their own understanding accurately before submiss
   itself: deliberately corrupted traces and six deliberately broken simulator variants were
   all reported as failures.
 - Codex recomputed workload A steps 1-8, workload B and tests C and D independently and
-  reported no disagreement.
+  reported no disagreement. In the second review it compared the numbers quoted in the report
+  text with the traces and the logs and reported no mismatch.
 - The Ubuntu numbers in the report are copied from the unedited logs in `logs/`.
 
 ## Suggestions that were corrected or rejected
@@ -43,11 +45,24 @@ that it describes the work and their own understanding accurately before submiss
 - **A gap in the first version of the checker.** It took the capacity and the number of
   references from the trace itself, so a trace cut short after eight steps would have passed.
   Codex found this. The checker now receives the policy, capacity and workload it should see.
+- **A wrong claim about OPT in the report draft.** Claude wrote that OPT, like LRU, keeps the
+  resident set of the smaller memory inside that of the larger one. With the lowest-frame-index
+  tie rule this is false: for pages `0 1 2 1 3 0`, OPT holds {1, 3} with two frames and
+  {0, 2, 3} with three after step 5. Codex found this in the second review; it was checked
+  with the simulator and the sentence now says that LRU has the inclusion property and that
+  OPT cannot fault more with more frames because it is optimal for each capacity.
+- **Overclaims in the Section 5 draft.** Three sentences said more than the counters show
+  (that the page size fixes the count, that nothing was swapped out, that the runtime added no
+  faults). Codex pointed them out; they now say what was counted and what it is consistent with.
 - **The supplied default sequence.** Keeping the starter's behaviour of running a built-in
   sequence when no references are given was rejected, because the assignment requires an
   empty sequence to be refused.
-- **Not adopted from the review:** accepting numbers with more than four digits such as
+- **Not adopted from the first review:** accepting numbers with more than four digits such as
   `00001`. The assignment does not require it; the limit is documented in the README instead.
+- **Not adopted from the second review:** making `scripts/run-observations.sh` stop when a
+  compilation fails, and making the report generator repeat the full trace checks. Both
+  compilations in the recorded run succeeded, the script was not run again, and `make test`
+  already performs the full checks.
 
 No simulator defect was found by the tests: the first build already matched the hand traces.
 No debugging experience that did not happen is claimed.

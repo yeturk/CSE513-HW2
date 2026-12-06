@@ -208,7 +208,8 @@ def build(meta):
     # ---- Title -------------------------------------------------------------
     add("<h1>CSE513 Assignment 2</h1>")
     add("<p class='sub'>Virtual Memory: Predict, Simulate, and Observe</p>")
-    draft = "" if meta.get("name") else " <span class='draft'>DRAFT: metadata missing</span>"
+    complete = all(meta.get(key) for key in ("name", "studentNumber", "repository"))
+    draft = "" if complete else " <span class='draft'>DRAFT: metadata missing</span>"
     add("<table class='meta'>"
         f"<tr><td><b>Student</b></td><td>{esc(meta.get('name') or '[name]')}, "
         f"{esc(meta.get('studentNumber') or '[student number]')}{draft}</td></tr>"
@@ -444,7 +445,10 @@ def build(meta):
         "been evicted and reloaded at steps 5 and 6, which made them young, so they survive "
         "until steps 8 and 9 and hit. FIFO's resident set with three frames is not a subset of "
         "its set with four frames, so the larger memory does not inherit the smaller one's "
-        "hits. LRU and OPT have that inclusion property and cannot show the anomaly. The "
+        "hits. LRU has that inclusion property (its k most recently used pages are always "
+        "among its k + 1 most recently used) and cannot show the anomaly. OPT cannot either, "
+        "for a different reason: it takes the fewest possible faults for each capacity, and "
+        "anything possible with k frames is also possible with k + 1. The "
         "anomaly is a property of FIFO on this reference string, not advice to use less memory. "
         "In the cost model the extra fault costs 10,000 us (90,012 against 100,012 us).</p>")
 
@@ -520,16 +524,18 @@ def build(meta):
     add(f"<p>All three runs printed <code>{esc(runs[0]['tail'])}</code> and exit status 0"
         f"{'' if same else ' (not all runs agree; see logs)'}, as predicted. <b>Prediction and "
         "observation agree in every phase.</b> The only difference is that the hedging was not "
-        "needed: the counts were exactly 4096, with no extra faults, in every run. The split "
+        "needed: the counts were exactly 4096 and 0 in every run. The split "
         "between first read and first write was the least certain prediction; had this kernel "
         "given each page a private frame on the first read, the first-write count would have "
         "been near 0.</p>")
     add("<ul>"
         "<li><b>Mapping</b> costs no fault: backing is deferred until a page is touched "
         "(demand paging).</li>"
-        "<li><b>Page size</b> fixes the count: 16 MiB / 4 KiB = 4096. With 16 KiB pages the same "
-        "region has 1024 pages, and with 2 MiB huge pages 8. Huge pages were not used, which "
-        "fits the <code>madvise</code> setting, since the program does not ask for them.</li>"
+        "<li><b>Page size.</b> The counts equal the number of 4 KiB pages, 16 MiB / 4 KiB = 4096, "
+        "which is what one fault per base page in each first-touch phase gives. With 16 KiB "
+        "pages the same region has 1024 pages, and with 2 MiB huge pages 8. The counts are "
+        "consistent with huge pages not being used, as the <code>madvise</code> setting leads "
+        "one to expect, since the program does not ask for them.</li>"
         "<li><b>Zero-page handling.</b> The first write faulted 4096 more times, so the read "
         "faults did not leave the pages writable. That is what a shared read-only zero page "
         "followed by a private zero-filled frame on the first write would produce. The counters "
@@ -538,13 +544,17 @@ def build(meta):
         "<li><b>Not the Mac result.</b> The lecture's Mac run showed 1024 faults on the first "
         "read and none on the first write: a 16 KiB page size and, apparently, private backing "
         "already on the first read. That was not used as the prediction here.</li>"
-        "<li><b>Major faults</b> were 0 everywhere. Anonymous memory has no file to read, and "
-        "with about 7 GiB available nothing was swapped out.</li>"
-        "<li><b>Other process activity</b> did not show up. The counters come from "
-        "<code>getrusage(RUSAGE_SELF)</code>, so faults of other processes are not counted. "
-        "Other processes could matter indirectly, through memory pressure (reclaim, or swap-in "
-        "counted as major faults). The program's own runtime could also add faults inside an "
-        "interval; here it added none.</li>"
+        "<li><b>Major faults</b> were 0 in every phase: no fault of this process needed I/O. "
+        "That was expected, because anonymous memory has no file to read and about 7 GiB was "
+        "available. The counter shows that nothing had to be read back in; it does not show "
+        "whether the kernel wrote anything to swap.</li>"
+        "<li><b>Other process activity.</b> No effect is visible in the counts. The counters "
+        "come from <code>getrusage(RUSAGE_SELF)</code>, so faults of other processes are not "
+        "counted. Other processes could matter indirectly, through memory pressure (reclaim, or "
+        "swap-in counted as major faults). The program's own runtime could also add faults "
+        "inside an interval. Counts of exactly 4096 and 0 are consistent with no such faults, "
+        "but each counter is a total for the interval and does not say which addresses "
+        "faulted.</li>"
         "</ul>")
 
     add("<h3>Copy on write</h3>")
@@ -581,13 +591,14 @@ def build(meta):
 
     # ---- Section 6 ---------------------------------------------------------
     add("<h2>6. AI assistance</h2>")
-    add("<p><b>Tools.</b> Claude Code (Anthropic Claude) and, for one independent review, "
+    add("<p><b>Tools.</b> Claude Code (Anthropic Claude) and, for two independent reviews, "
         "OpenAI Codex (gpt-6.1-sol, read-only).</p>")
     add("<p><b>Tasks.</b> Claude: reading the assignment and the Week 5 and 6 readings, "
         "explaining the address cases, working out the hand traces step by step, writing the C "
         "extension, the test scripts, the documents and this report's generator, and running "
         "the Ubuntu experiments. Codex: reviewing the simulator, the hand traces and the tests "
-        "after Section 4; it could not run the programs and changed no files.</p>")
+        "after Section 4, and the observations, the README and the text of this report before "
+        "submission; it could not run the C programs and changed no files.</p>")
     add("<p><b>Verification.</b> Hand traces were committed before the simulator, own-test "
         "expectations before the simulator was run on them, and Section 5 predictions before "
         "the programs were executed. Machine traces equal the hand traces at every compared "
@@ -603,9 +614,16 @@ def build(meta):
         "<li>Claude's first design for Test D left a dirty page resident under LRU only. It was "
         "rejected and replaced (Section 4).</li>"
         "<li>The first checker accepted a truncated trace. Codex found this; it was fixed.</li>"
+        "<li>Claude's draft of Section 4 said that OPT, like LRU, keeps the smaller memory's "
+        "resident set inside the larger one. With the lowest-frame-index tie rule that is false: "
+        "for pages 0 1 2 1 3 0, OPT holds {1, 3} with two frames and {0, 2, 3} with three after "
+        "step 5. Codex found this; it was checked with the simulator and the sentence was "
+        "corrected.</li>"
+        "<li>Three sentences in Claude's draft of Section 5 claimed more than the counters show, "
+        "for example that nothing was swapped out. They were reworded.</li>"
         "<li>Keeping the supplied program's built-in default sequence was rejected, because an "
         "empty sequence must be refused.</li>"
-        "<li>Not adopted from the review: accepting numbers with more than four digits such as "
+        "<li>Not adopted from the first review: accepting numbers with more than four digits such as "
         "00001. The limit is documented in the README.</li>"
         "</ul>")
     add("<p>The full record is <code>docs/ai-use.md</code> in the repository.</p>")

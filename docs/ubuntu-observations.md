@@ -113,15 +113,16 @@ Prediction against observation:
 | Values | `checksum=0 first_byte=2` | same | Yes |
 
 The only difference from the prediction is that the hedging turned out to be unnecessary:
-the counts were exactly 4096, with no extra faults from the runtime, in every run.
+the counts were exactly 4096 and 0 in every run.
 
 Interpretation:
 
 - Mapping costs no faults. `mmap` created the region and returned; no page had backing yet.
   This is demand paging: the work was deferred until each page was touched.
-- The first read took one minor fault per 4 KiB page: 16 MiB / 4 KiB = 4096. The number
-  follows from the page size. On a 16 KiB system the same 16 MiB would be 1024 pages, and with
-  2 MiB huge pages it would be 8. Huge pages were not used, which matches the `madvise` setting.
+- The first read took 4096 minor faults, the number of 4 KiB pages in the region
+  (16 MiB / 4 KiB), which is what one fault per base page gives. On a 16 KiB system the same
+  16 MiB would be 1024 pages, and with 2 MiB huge pages it would be 8. The count is consistent
+  with huge pages not being used, as the `madvise` setting leads one to expect.
 - The first write took another 4096 minor faults. So the read faults did not leave the pages
   writable. This is what zero-page handling would produce: the read is satisfied by mapping a
   shared, read-only page of zeros, and the first write then needs a private zero-filled frame.
@@ -131,13 +132,17 @@ Interpretation:
   page private backing on the first read. Same program, different page size and a different
   zero-fill strategy.
 - The repeat write took no faults. Every page was resident and writable by then.
-- All major-fault counts were 0. No fault needed I/O: anonymous memory has no file to read,
-  and with about 7 GiB available nothing was swapped out.
-- Other process activity did not show up. The counters come from `getrusage(RUSAGE_SELF)`,
-  so faults in other processes are not counted. Other processes could still have mattered
-  indirectly, through memory pressure (reclaim, swap-in as major faults) or, with huge pages
-  enabled, through whether a 2 MiB block was available. Neither happened here. Inside each
-  interval the program only runs its loop, so the runtime added nothing either.
+- All major-fault counts were 0: no fault of this process needed I/O. That was expected,
+  because anonymous memory has no file to read and about 7 GiB was available. The counter
+  shows that nothing had to be read back in; it does not show whether the kernel wrote
+  anything to swap.
+- No effect of other process activity is visible in the counts. The counters come from
+  `getrusage(RUSAGE_SELF)`, so faults in other processes are not counted. Other processes
+  could still have mattered indirectly, through memory pressure (reclaim, swap-in as major
+  faults) or, with huge pages enabled, through whether a 2 MiB block was available. The
+  program's own runtime could also add faults inside an interval. Counts of exactly 4096 and
+  0 are consistent with none of this having happened, but each counter is a total for the
+  interval and does not say which addresses faulted.
 
 ### cow-observe
 
