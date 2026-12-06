@@ -1,0 +1,26 @@
+Policy: CLOCK   Frames: 2   References: 9
+A * after a page number marks a dirty page; - is an empty frame.
+R bits are the reference bits by frame; Hand is the next frame the hand examines.
+
+Step  Ref    Result  Victim  Writeback  Frames     R bits  Hand
+   1    1:W  FAULT   -       no           1*   -   1 0        1
+   2    2:R  FAULT   -       no           1*   2   1 1        0
+   3    1:R  HIT     -       no           1*   2   1 1        0
+   4    3:R  FAULT   1       yes          3    2   1 0        1
+   5    1:W  FAULT   2       no           3    1*  1 1        0
+   6    2:R  FAULT   3       no           2    1*  1 0        1
+   7    1:R  HIT     -       no           2    1*  1 1        1
+   8    3:R  FAULT   1       yes          2    3   0 1        0
+   9    2:R  HIT     -       no           2    3   1 1        0
+
+Summary
+  References                 9
+  Hits                       3
+  Faults                     6
+  Evictions                  4
+  Dirty writebacks           2
+  Dirty pages resident       0   (left in memory at the end, not flushed)
+
+Cost model: m = 1 us per reference, Tin = 10000 us per page input, Tout = 10000 us per dirty writeback
+  Total   = 9 x 1 + 6 x 10000 + 2 x 10000 = 80009 us
+  Average = 80009 / 9 = 8889.889 us per reference

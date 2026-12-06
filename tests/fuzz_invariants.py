@@ -30,7 +30,7 @@ POLICIES = ["FIFO", "LRU", "OPT", "CLOCK"]
 
 
 def run(policy, frames, tokens, scratch):
-    result = subprocess.run([BINARY, policy, str(frames)] + tokens, capture_output=True, text=True)
+    result = subprocess.run([BINARY, "--csv", policy, str(frames)] + tokens, capture_output=True, text=True)
     if result.returncode != 0:
         return None, [f"exit status {result.returncode}: {result.stderr.strip()}"]
     with open(scratch, "w", newline="") as handle:
@@ -45,7 +45,6 @@ def main(argv):
     seed = int(argv[2]) if len(argv) > 2 else 513
     rng = random.Random(seed)
     failures = runs = 0
-    belady_cases = 0
 
     with tempfile.TemporaryDirectory() as folder:
         scratch = os.path.join(folder, "trace.csv")
@@ -84,11 +83,9 @@ def main(argv):
                     if faults[policy, frames + 1] > faults[policy, frames]:
                         failures += 1
                         print(f"FAIL {policy} faults increased with one more frame: {label}")
-            if faults.get(("FIFO", frames + 1), 0) > faults.get(("FIFO", frames), 0):
-                belady_cases += 1
 
-    print(f"{count} workloads, {runs} simulator runs, seed {seed}: {failures} failures")
-    print(f"FIFO took more faults with one extra frame in {belady_cases} of the workloads (allowed)")
+    verdict = "FAIL" if failures else "PASS"
+    print(f"{verdict}  {count} random workloads x 4 policies x 2 capacities = {runs} runs (seed {seed}): {failures} failures")
     return 1 if failures else 0
 
 

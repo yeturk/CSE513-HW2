@@ -1,0 +1,24 @@
+Policy: FIFO   Frames: 2   References: 8
+A * after a page number marks a dirty page; - is an empty frame.
+
+Step  Ref    Result  Victim  Writeback  Frames
+   1    1:R  FAULT   -       no           1    - 
+   2    1:W  HIT     -       no           1*   - 
+   3    2:R  FAULT   -       no           1*   2 
+   4    1:R  HIT     -       no           1*   2 
+   5    3:R  FAULT   1       yes          3    2 
+   6    1:R  FAULT   2       no           3    1 
+   7    4:R  FAULT   3       no           4    1 
+   8    2:R  FAULT   1       no           4    2 
+
+Summary
+  References                 8
+  Hits                       2
+  Faults                     6
+  Evictions                  4
+  Dirty writebacks           1
+  Dirty pages resident       0   (left in memory at the end, not flushed)
+
+Cost model: m = 1 us per reference, Tin = 10000 us per page input, Tout = 10000 us per dirty writeback
+  Total   = 8 x 1 + 6 x 10000 + 1 x 10000 = 70008 us
+  Average = 70008 / 8 = 8751.000 us per reference

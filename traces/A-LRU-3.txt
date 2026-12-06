@@ -1,0 +1,36 @@
+Policy: LRU   Frames: 3   References: 20
+A * after a page number marks a dirty page; - is an empty frame.
+
+Step  Ref    Result  Victim  Writeback  Frames
+   1    7:R  FAULT   -       no           7    -    - 
+   2    0:W  FAULT   -       no           7    0*   - 
+   3    1:R  FAULT   -       no           7    0*   1 
+   4    2:W  FAULT   7       no           2*   0*   1 
+   5    0:R  HIT     -       no           2*   0*   1 
+   6    3:R  FAULT   1       no           2*   0*   3 
+   7    0:W  HIT     -       no           2*   0*   3 
+   8    4:R  FAULT   2       yes          4    0*   3 
+   9    2:R  FAULT   3       no           4    0*   2 
+  10    3:W  FAULT   0       yes          4    3*   2 
+  11    0:R  FAULT   4       no           0    3*   2 
+  12    3:R  HIT     -       no           0    3*   2 
+  13    2:W  HIT     -       no           0    3*   2*
+  14    1:R  FAULT   0       no           1    3*   2*
+  15    2:R  HIT     -       no           1    3*   2*
+  16    0:R  FAULT   3       yes          1    0    2*
+  17    1:W  HIT     -       no           1*   0    2*
+  18    7:R  FAULT   2       yes          1*   0    7 
+  19    0:R  HIT     -       no           1*   0    7 
+  20    1:R  HIT     -       no           1*   0    7 
+
+Summary
+  References                20
+  Hits                       8
+  Faults                    12
+  Evictions                  9
+  Dirty writebacks           4
+  Dirty pages resident       1   (left in memory at the end, not flushed)
+
+Cost model: m = 1 us per reference, Tin = 10000 us per page input, Tout = 10000 us per dirty writeback
+  Total   = 20 x 1 + 12 x 10000 + 4 x 10000 = 160020 us
+  Average = 160020 / 20 = 8001.000 us per reference

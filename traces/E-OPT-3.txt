@@ -1,0 +1,23 @@
+Policy: OPT   Frames: 3   References: 7
+A * after a page number marks a dirty page; - is an empty frame.
+
+Step  Ref    Result  Victim  Writeback  Frames
+   1    1:R  FAULT   -       no           1    -    - 
+   2    2:R  FAULT   -       no           1    2    - 
+   3    3:W  FAULT   -       no           1    2    3*
+   4    4:R  FAULT   3       yes          1    2    4 
+   5    2:R  HIT     -       no           1    2    4 
+   6    1:R  HIT     -       no           1    2    4 
+   7    3:W  FAULT   1       no           3*   2    4 
+
+Summary
+  References                 7
+  Hits                       2
+  Faults                     5
+  Evictions                  2
+  Dirty writebacks           1
+  Dirty pages resident       1   (left in memory at the end, not flushed)
+
+Cost model: m = 1 us per reference, Tin = 10000 us per page input, Tout = 10000 us per dirty writeback
+  Total   = 7 x 1 + 5 x 10000 + 1 x 10000 = 60007 us
+  Average = 60007 / 7 = 8572.429 us per reference

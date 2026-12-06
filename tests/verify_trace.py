@@ -26,6 +26,7 @@ Optional arguments tie the trace to what was asked for:
   --refs "..."    the same, with the tokens given directly
   --expected FILE compare with a hand trace and report the first differing
                   step; only the columns and rows present in FILE are compared
+  --label TEXT    name to print instead of the trace path
 
 Usage: verify_trace.py TRACE.csv [options]
 """
@@ -228,6 +229,7 @@ def main(argv):
     parser.add_argument("--workload", help="file with the page:op tokens that were run")
     parser.add_argument("--refs", help="the page:op tokens that were run, in one string")
     parser.add_argument("--expected", action="append", default=[], help="hand trace to compare with")
+    parser.add_argument("--label", help="name to print instead of the trace path")
     args = parser.parse_args(argv[1:])
 
     refs = None
@@ -239,24 +241,27 @@ def main(argv):
 
     rows, summary = load(args.trace)
     errors, derived = check(rows, summary, args.policy, args.frames, refs)
+    label = args.label or args.trace
     notes = []
     for path in args.expected:
         expected_rows, _ = load(path)
+        name = path.replace("\\", "/").split("/")[-1]
+        kind = "instructor's trace" if name.startswith("lecture-") else "hand trace"
         difference = compare(rows, expected_rows)
         if difference:
-            errors.append(f"mismatch with {path}, {difference}")
+            errors.append(f"differs from the {kind} ({name}): {difference}")
         else:
-            notes.append(f"{len(expected_rows)} steps equal {path.split('/')[-1]}")
+            notes.append(f"{kind} {len(expected_rows)}/{len(expected_rows)} steps")
     if errors:
-        print(f"FAIL {args.trace}")
+        print(f"FAIL  {label}")
         for error in errors:
-            print(f"  {error}")
+            print(f"        {error}")
         return 1
-    note = "; " + "; ".join(notes) if notes else ""
-    print(
-        f"OK   {args.trace}: N={derived['references']} hits={derived['hits']} faults={derived['faults']} "
-        f"evictions={derived['evictions']} writebacks={derived['dirty_writebacks']}{note}"
+    counters = (
+        f"hits={derived['hits']:<3} faults={derived['faults']:<3} "
+        f"evictions={derived['evictions']:<3} writebacks={derived['dirty_writebacks']:<3}"
     )
+    print(f"PASS  {label:<22} {counters}  {', '.join(notes) or 'invariants only'}")
     return 0
 
 
