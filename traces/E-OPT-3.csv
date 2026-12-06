@@ -1,0 +1,10 @@
+step,page,op,result,victim,dirty_writeback,frames,dirty_bits,reference_bits,next_hand
+1,1,R,FAULT,-,no,"1 - -","0 - -",-,-
+2,2,R,FAULT,-,no,"1 2 -","0 0 -",-,-
+3,3,W,FAULT,-,no,"1 2 3","0 0 1",-,-
+4,4,R,FAULT,3,yes,"1 2 4","0 0 0",-,-
+5,2,R,HIT,-,no,"1 2 4","0 0 0",-,-
+6,1,R,HIT,-,no,"1 2 4","0 0 0",-,-
+7,3,W,FAULT,1,no,"3 2 4","1 0 0",-,-
+# policy=OPT frames=3 references=7 hits=2 faults=5 evictions=2 dirty_writebacks=1 final_resident_dirty=1
+# access_us=1 input_us=10000 output_us=10000 total_us=60007 average_us=8572.429

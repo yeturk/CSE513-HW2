@@ -121,15 +121,41 @@ Clock, all steps (R = reference bits, Hand = next candidate):
 | 9 | 2:R | Hit | - | no | `2 3` | `1 1` | 0 |
 
 Expected: hits = 3, faults = 6, evictions = 4, writebacks = 2, final dirty = 0; 80,009 us.
-With two frames and both reference bits set at each miss, Clock makes a full revolution and
-behaves like FIFO here.
+Clock chooses the same victims as FIFO on this workload, but not always by a full revolution.
+At steps 4, 6 and 8 the scan clears reference bits before it stops; at step 5 the hand already
+points at frame 1 with reference bit 0 and that frame is taken directly.
 
 ## A rejected first design for Test D
 
-The first candidate was the four-reference workload `1:W 2:R 1:R 3:R` with 2 frames. By hand,
-FIFO evicts dirty page 1 at step 4 (3 faults, 1 writeback) and LRU evicts clean page 2
-(3 faults, 0 writebacks). That satisfies the wording of the task, but LRU ends with dirty
-page 1 still resident. The model does not flush at the end, so LRU's saving is only a
-writeback that has not happened yet. The assumption "fewer counted writebacks means a cheaper
-policy" was rejected for that workload, and Test D was redesigned so that both policies finish
-with zero dirty resident pages.
+The first candidate was the four-reference workload `1:W 2:R 1:R 3:R` with 2 frames
+(`workloads/D-rejected.txt`). By hand, FIFO evicts dirty page 1 at step 4 (3 faults,
+1 writeback, 40,004 us) and LRU evicts clean page 2 (3 faults, 0 writebacks, 30,004 us). That
+satisfies the wording of the task, and within the model the 10,000 us difference is real: the
+model never flushes at the end. But LRU finishes with dirty page 1 still resident while FIFO
+finishes clean, so the two runs end in different states and the comparison depends on where
+the sequence happens to stop. The assumption "equal faults and fewer counted writebacks is
+enough for a fair cost comparison" was rejected. Test D was strengthened so that both policies
+finish with zero dirty resident pages.
+
+## Analysis example E: OPT is not the cheapest policy
+
+- Policies: **FIFO** and **OPT**, **3 frames**
+- Workload (`workloads/E-opt-not-cheapest.txt`): `1:R 2:R 3:W 4:R 2:R 1:R 3:W`
+
+This example was found by an exhaustive search over short workloads with a throwaway script,
+after Tests C and D were complete. It is not one of the two required tests. It was then run
+through the simulator and the decisive steps were checked by hand:
+
+| Step | Ref | FIFO | OPT |
+|---|---|---|---|
+| 1-3 | 1:R 2:R 3:W | Faults, `1 2 3*` | Faults, `1 2 3*` |
+| 4 | 4:R | Evicts 1 (oldest, clean): `4 2 3*` | Evicts 3 (next use at 7, farthest; dirty, WB): `1 2 4` |
+| 5 | 2:R | Hit | Hit |
+| 6 | 1:R | Fault, evicts 2 (clean): `4 1 3*` | Hit |
+| 7 | 3:W | Hit: `4 1 3*` | Fault, evicts 1 (clean, tie on never-used pages): `3* 2 4` |
+
+Both take 5 faults and both end with one dirty resident page (page 3). OPT performs one dirty
+writeback and FIFO performs none: OPT 7 + 50,000 + 10,000 = **60,007 us**, FIFO
+7 + 50,000 = **50,007 us**. OPT's choice at step 4 is not a tie: page 3 really is the page
+needed farthest in the future, and OPT ignores that it is dirty. OPT minimises the number of
+faults, not the modeled time.

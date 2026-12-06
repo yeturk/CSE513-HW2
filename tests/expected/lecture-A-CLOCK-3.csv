@@ -1,0 +1,23 @@
+# Transcribed from the worked traces in the CSE513 Week 6 reading (Mehmet Gokturk), sections 8 and 10.
+# Page identities only: the reading has no read/write operations or dirty bits.
+step,page,result,victim,frames,reference_bits,next_hand
+1,7,FAULT,-,"7 - -","1 0 0",1
+2,0,FAULT,-,"7 0 -","1 1 0",2
+3,1,FAULT,-,"7 0 1","1 1 1",0
+4,2,FAULT,7,"2 0 1","1 0 0",1
+5,0,HIT,-,"2 0 1","1 1 0",1
+6,3,FAULT,1,"2 0 3","1 0 1",0
+7,0,HIT,-,"2 0 3","1 1 1",0
+8,4,FAULT,2,"4 0 3","1 0 0",1
+9,2,FAULT,0,"4 2 3","1 1 0",2
+10,3,HIT,-,"4 2 3","1 1 1",2
+11,0,FAULT,3,"4 2 0","0 0 1",0
+12,3,FAULT,4,"3 2 0","1 0 1",1
+13,2,HIT,-,"3 2 0","1 1 1",1
+14,1,FAULT,2,"3 1 0","0 1 0",2
+15,2,FAULT,0,"3 1 2","0 1 1",0
+16,0,FAULT,3,"0 1 2","1 1 1",1
+17,1,HIT,-,"0 1 2","1 1 1",1
+18,7,FAULT,1,"0 7 2","0 1 0",2
+19,0,HIT,-,"0 7 2","1 1 0",2
+20,1,FAULT,2,"0 7 1","1 1 1",0

@@ -1,0 +1,7 @@
+step,page,op,result,victim,dirty_writeback,frames,dirty_bits,reference_bits,next_hand
+1,1,W,FAULT,-,no,"1 -","1 -",-,-
+2,2,R,FAULT,-,no,"1 2","1 0",-,-
+3,1,R,HIT,-,no,"1 2","1 0",-,-
+4,3,R,FAULT,1,yes,"3 2","0 0",-,-
+# policy=FIFO frames=2 references=4 hits=1 faults=3 evictions=1 dirty_writebacks=1 final_resident_dirty=0
+# access_us=1 input_us=10000 output_us=10000 total_us=40004 average_us=10001.000

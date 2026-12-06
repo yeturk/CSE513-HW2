@@ -1,0 +1,5 @@
+# OPT 2 frames, 1:R 2:W 3:R. At step 3 neither resident page is used again: the tie goes to frame 0 (page 1, clean).
+step,page,op,result,victim,dirty_writeback,frames,dirty_bits,reference_bits,next_hand
+1,1,R,FAULT,-,no,"1 -","0 -",-,-
+2,2,W,FAULT,-,no,"1 2","0 1",-,-
+3,3,R,FAULT,1,no,"3 2","0 1",-,-

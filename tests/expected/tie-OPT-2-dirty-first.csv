@@ -1,0 +1,5 @@
+# OPT 2 frames, 1:W 2:R 3:R. Same tie; frame 0 now holds the dirty page, so it is still chosen and written back.
+step,page,op,result,victim,dirty_writeback,frames,dirty_bits,reference_bits,next_hand
+1,1,W,FAULT,-,no,"1 -","1 -",-,-
+2,2,R,FAULT,-,no,"1 2","1 0",-,-
+3,3,R,FAULT,1,yes,"3 2","0 0",-,-
