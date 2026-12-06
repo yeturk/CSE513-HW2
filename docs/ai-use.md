@@ -1,0 +1,61 @@
+# AI assistance record
+
+This record supports the AI-use statement in the report. The student must review it and confirm
+that it describes the work and their own understanding accurately before submission.
+
+## Tools and tasks
+
+- **Claude Code (Anthropic Claude):** reading the assignment and the Week 5/6 course pages,
+  explaining the address-translation cases, working out the hand traces step by step, writing
+  the C extension, the test scripts, the documents and the report generator, and running the
+  Ubuntu experiments.
+- **OpenAI Codex (gpt-6.1-sol, read-only):** one independent review of the simulator, the hand
+  traces and the tests after Section 4 was finished. It could not execute the programs and
+  changed no files.
+
+## How the output was verified
+
+- The hand traces were written and committed before the simulator existed; the own-test
+  expectations before the simulator was run on them; the Section 5 predictions before the two
+  programs were executed. The commit order is in the Git history.
+- The machine traces equal the hand traces at every compared step, and workload A equals the
+  instructor's worked traces from the Week 6 reading for all twenty steps under each policy.
+- A separate checker re-derives every counter from the trace rows and checks the model
+  invariants, the dirty-bit rules, the cost formula and each Clock transition. It was tested
+  itself: deliberately corrupted traces and six deliberately broken simulator variants were
+  all reported as failures.
+- Codex recomputed workload A steps 1-8, workload B and tests C and D independently and
+  reported no disagreement.
+- The Ubuntu numbers in the report are copied from the unedited logs in `logs/`.
+
+## Suggestions that were corrected or rejected
+
+- **A wrong explanation written by Claude.** The first version of the Test D notes said that
+  Clock makes a full revolution at every miss. At step 5 the hand already points at a frame
+  with reference bit 0 and takes it directly. Codex pointed this out; the trace was right and
+  the sentence was corrected.
+- **A first design for Test D that was rejected.** The four-reference workload
+  `1:W 2:R 1:R 3:R` met the wording of the task but left a dirty page resident under LRU only,
+  so the two runs ended in different states. It was replaced by a workload in which both
+  policies finish with no dirty resident page. Claude's first justification for the rejection
+  ("the saving is only a writeback that has not happened yet") assumed a flush that the model
+  does not have, and was reworded.
+- **A gap in the first version of the checker.** It took the capacity and the number of
+  references from the trace itself, so a trace cut short after eight steps would have passed.
+  Codex found this. The checker now receives the policy, capacity and workload it should see.
+- **The supplied default sequence.** Keeping the starter's behaviour of running a built-in
+  sequence when no references are given was rejected, because the assignment requires an
+  empty sequence to be refused.
+- **Not adopted from the review:** accepting numbers with more than four digits such as
+  `00001`. The assignment does not require it; the limit is documented in the README instead.
+
+No simulator defect was found by the tests: the first build already matched the hand traces.
+No debugging experience that did not happen is claimed.
+
+## Student review still required
+
+AI-written code and text do not show that the student can explain them. Before submitting,
+the student should be able to: trace an unfamiliar short workload under each policy, including
+dirty bits; explain one victim choice, one dirty-bit transition and one cost calculation; say
+which lines of `src/replacement.c` implement the dirty bit and the writeback count; and explain
+why the first-touch counts are 4096 and 4096 on this machine.
