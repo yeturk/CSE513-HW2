@@ -1,0 +1,70 @@
+# Recorded 2026-12-06 15:19:23 UTC
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+$ uname -r
+6.18.33.2-microsoft-standard-WSL2
+
+$ getconf PAGESIZE
+4096
+
+$ cc --version
+cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+$ uname -m
+x86_64
+
+$ cat /proc/version
+Linux version 6.18.33.2-microsoft-standard-WSL2 (root@f1bbfb02316b) (gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.41) #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026
+
+$ cat /sys/kernel/mm/transparent_hugepage/enabled
+always [madvise] never
+
+$ cat /sys/kernel/mm/transparent_hugepage/defrag
+always defer defer+madvise [madvise] never
+
+$ cat /sys/kernel/mm/transparent_hugepage/use_zero_page
+1
+
+$ cat /sys/kernel/mm/transparent_hugepage/hpage_pmd_size
+2097152
+
+$ sh -c grep -E "^(MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree|AnonHugePages|Hugepagesize)" /proc/meminfo
+MemTotal:        8047248 kB
+MemFree:         6100600 kB
+MemAvailable:    7349364 kB
+SwapTotal:       2097152 kB
+SwapFree:        2097152 kB
+AnonHugePages:         0 kB
+Hugepagesize:       2048 kB
+
+$ cat /proc/swaps
+Filename				Type		Size		Used		Priority
+/dev/sdc                                partition	2097152		0		-2
+
+$ sh -c systemd-detect-virt 2>/dev/null || echo "systemd-detect-virt unavailable"
+wsl
+
+$ sh -c echo "WSL_DISTRO_NAME=${WSL_DISTRO_NAME:-unset}"
+WSL_DISTRO_NAME=Ubuntu
+
+$ sh -c df -T . | tail -n 1
+C:\            9p   248925180 139946396 108978784  57% /mnt/c
+
